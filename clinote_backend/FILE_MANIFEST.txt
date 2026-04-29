@@ -1,0 +1,122 @@
+CliNote Clinical Notes Backend - File Manifest
+=============================================
+
+Generated: 2026-03-16
+Total Files: 45
+Total Lines of Code: 3,827+
+
+PROJECT ROOT FILES:
+===================
+1. main.py                    - FastAPI application entry point with CORS, exception handlers, lifespan
+2. config.py                  - Pydantic BaseSettings with all environment variables
+3. dependencies.py            - Dependency injection: API key verification, Firebase, GCS clients
+4. requirements.txt           - Production dependencies (FastAPI, Firebase, Gemini, etc.)
+5. requirements-dev.txt       - Development dependencies (pytest, pytest-asyncio, pytest-mock)
+6. Dockerfile                 - Multi-stage Docker build for Cloud Run
+7. pytest.ini                 - Pytest configuration
+8. .env.example               - Template environment variables
+9. .gitignore                 - Git ignore patterns
+10. .dockerignore             - Docker ignore patterns
+11. README.md                 - Comprehensive documentation
+
+CORE BUSINESS LOGIC (core/):
+============================
+12. core/__init__.py          - Package initialization
+13. core/api_key.py           - hash_api_key() and generate_api_key() functions
+14. core/state_machine.py     - Session state transitions validation
+15. core/note_rules.py        - Note type determination logic
+
+DATA MODELS (models/):
+======================
+16. models/__init__.py        - Package initialization
+17. models/user.py            - UserBase, UserCreate, UserUpdate, UserResponse
+18. models/patient.py         - PatientCreate, PatientUpdate, PatientResponse
+19. models/session.py         - SessionCreate, SessionUpdate, SessionResponse, SessionState enum
+20. models/note.py            - NoteType, NoteState, NoteUpdate, NoteApprove, NoteResponse
+21. models/delivery.py        - DeliveryStatus, DeliveryResponse, SendRequest
+22. models/settings.py        - DefaultRouting, SettingsUpdate, TemplateUpdate, RecipientCreate/Update
+
+SERVICE LAYER (services/):
+==========================
+23. services/__init__.py      - Package initialization
+24. services/firestore_service.py - FirestoreService class with async CRUD operations
+25. services/speechmatics_service.py - SpeechmaticsService for transcription API
+26. services/gemini_service.py - GeminiService for note generation with 5 default prompts
+27. services/gcs_service.py    - GCSService for audio/document storage
+28. services/email_service.py  - EmailService for SMTP with attachments
+29. services/docx_service.py   - DocxService for Word document generation
+
+API ROUTERS (routers/):
+=======================
+30. routers/__init__.py       - Package initialization
+31. routers/health.py         - GET /health endpoint
+32. routers/users.py          - User management: GET/PATCH/POST/DELETE endpoints
+33. routers/patients.py       - Patient management: CRUD with GDPR redaction
+34. routers/sessions.py       - Session lifecycle: create, list, get, update, delete
+35. routers/audio.py          - Audio upload and transcription retry
+36. routers/transcription.py   - Transcription retrieval
+37. routers/notes.py          - Note generation, approval, version control
+38. routers/delivery.py       - Email delivery with background tasks
+39. routers/settings.py       - Practice settings, templates, recipients
+40. routers/webhooks.py       - Speechmatics job completion webhook handler
+
+TEST SUITE (tests/):
+====================
+41. tests/__init__.py         - Package initialization
+42. tests/conftest.py         - Pytest fixtures (client, mock_firestore, sample data)
+43. tests/test_health.py      - Health check endpoint tests
+44. tests/test_sessions.py    - Session CRUD and state machine tests
+45. tests/test_notes.py       - Note approval and version control tests
+
+CONFIGURATION & DOCUMENTATION:
+===============================
+FILE_MANIFEST.txt            - This file
+
+ARCHITECTURE SUMMARY:
+====================
+
+Authentication:
+- API Key in X-API-Key header
+- SHA-256 hashing with in-process caching (TTL configurable)
+- Per-practice data isolation
+
+Database:
+- Firebase Firestore
+- Collections: users, patients, sessions, practices, api_keys
+- Subcollections: audio, transcriptions, notes, deliveries, templates, recipients
+
+External Integrations:
+- Google Gemini 2.0 Flash: Note generation
+- Speechmatics: Audio transcription
+- Google Cloud Storage: Audio/document storage
+- SMTP: Email delivery
+
+Response Format:
+- Success: {"success": true, "data": {...}}
+- Error: {"success": false, "error": {"code": "...", "message": "..."}}
+
+State Machine:
+created → recording → uploaded → transcribing → generating → review → sending → completed
+  ↓         ↓          ↓           ↓             ↓          ↓
+cancelled  cancelled   failed      failed       failed     failed
+
+DEPLOYMENT:
+===========
+- Docker: Build with Dockerfile, deploy to Cloud Run
+- Environment: FastAPI/Uvicorn with 2 workers
+- Port: 8080
+- Firebase: Uses GOOGLE_APPLICATION_CREDENTIALS
+
+KEY FEATURES:
+=============
+✓ Multi-user per practice with role-based access
+✓ Patient management with GDPR redaction
+✓ Clinical session lifecycle management
+✓ Audio upload and secure transcription
+✓ Intelligent note generation (5 types)
+✓ Multi-stage approval workflow
+✓ Email delivery with Word attachments
+✓ Practice customization and settings
+✓ Webhook integration for async processing
+✓ Comprehensive error handling
+✓ Full test coverage

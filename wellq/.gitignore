@@ -1,0 +1,76 @@
+# ── OS / Editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.iml
+
+# ── Environment files ─────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.local.example
+!.env.*.example
+
+# ── Python / Backend ──────────────────────────────────────────────────────────
+backend/__pycache__/
+backend/**/__pycache__/
+backend/**/*.pyc
+backend/**/*.pyo
+backend/.pytest_cache/
+backend/.mypy_cache/
+backend/.ruff_cache/
+backend/htmlcov/
+backend/.coverage
+backend/coverage.xml
+backend/dist/
+backend/build/
+backend/*.egg-info/
+backend/venv/
+backend/.venv/
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.turbo/
+frontend/coverage/
+frontend/.eslintcache
+frontend/*.tsbuildinfo
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+*.dockerenv
+
+# ── Google Cloud / Firebase ───────────────────────────────────────────────────
+*.json
+!**/firebase.json
+!**/.firebaserc
+*-service-account.json
+gcp-credentials.json
+firebase-adminsdk-*.json
+.firebase/
+
+# ── Secrets / Credentials ─────────────────────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Uploads / generated audio ─────────────────────────────────────────────────
+uploads/
+*.webm
+*.mp4
+*.mp3
+*.wav
+*.ogg

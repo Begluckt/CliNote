@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WellQ — Clinical Session Notes · Wireframe</title>
+<style>
+  /* ─── TOKENS ─────────────────────────────────────────────────── */
+  :root {
+    --bg:         #F4F5F7;
+    --surface:    #FFFFFF;
+    --surface2:   #F0F1F3;
+    --border:     #D8DAE0;
+    --primary:    #2563EB;
+    --primary-h:  #1D4ED8;
+    --danger:     #DC2626;
+    --success:    #16A34A;
+    --warning:    #D97706;
+    --text:       #111827;
+    --text-2:     #4B5563;
+    --text-3:     #9CA3AF;
+    --shadow:     0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    --radius:     12px;
+    --radius-sm:  8px;
+    --transition: .22s cubic-bezier(.4,0,.2,1);
+  }
+  [data-theme="dark"] {
+    --bg:         #0F1117;
+    --surface:    #1A1D27;
+    --surface2:   #22263A;
+    --border:     #2E3346;
+    --text:       #F1F2F6;
+    --text-2:     #A0A8C0;
+    --text-3:     #5A6180;
+    --shadow:     0 1px 4px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+  }
+
+  /* ─── RESET ──────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background var(--transition), color var(--transition);
+  }
+  button { cursor: pointer; border: none; background: none; font-family: inherit; }
+  input, textarea { font-family: inherit; }
+
+  /* ─── ANNOTATION STYLE ───────────────────────────────────────── */
+  .ann {
+    display: inline-block;
+    background: #FBBF24;
+    color: #000;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+    vertical-align: middle;
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+  [data-theme="dark"] .ann { background: #F59E0B; }
+
+  /* ─── TOPBAR ─────────────────────────────────────────────────── */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 24px;
+    height: 56px;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .logo {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--primary);
+    letter-spacing: -.5px;
+    flex-shrink: 0;
+  }
+  .logo span { color: var(--text); font-weight: 400; font-size: 13px; margin-left: 8px; opacity: .6; }
+  .topbar-spacer { flex: 1; }
+
+  /* language switcher */
+  .lang-switch {
+    display: flex;
+    gap: 2px;
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 3px;
+  }
+  .lang-btn {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: var(--text-2);
+    transition: all var(--transition);
+  }
+  .lang-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,.1);
+  }
+
+  /* theme toggle */
+  .theme-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface2);
+    color: var(--text-2);
+    font-size: 16px;
+    transition: all var(--transition);
+  }
+  .theme-btn:hover { background: var(--border); }
+
+  /* doctor info */
+  .doctor-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    background: var(--surface2);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ─── FLOW NAV ───────────────────────────────────────────────── */
+  .flow-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 20px 24px 12px;
+    overflow-x: auto;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-3);
+    white-space: nowrap;
+    transition: all var(--transition);
+    cursor: pointer;
+  }
+  .step.active {
+    background: var(--primary);
+    color: #fff;
+  }
+  .step.done {
+    color: var(--success);
+  }
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    transition: all var(--transition);
+    flex-shrink: 0;
+  }
+  .step.active .step-num { background: rgba(255,255,255,.25); color: #fff; }
+  .step.done .step-num { background: var(--success); color: #fff; }
+  .step-arrow { color: var(--border); font-size: 14px; padding: 0 2px; }
+
+  /* ─── LAYOUT ─────────────────────────────────────────────────── */
+  .page { display: none; padding: 0 24px 48px; max-width: 960px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-3);
+    margin-bottom: 12px;
+    margin-top: 28px;
+  }
+
+  /* ─── CARD ───────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .card + .card { margin-top: 16px; }
+
+  /* ─── PAGE 1: RECORD ─────────────────────────────────────────── */
+  .patient-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .patient-avatar {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #DBEAFE, #EDE9FE);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .patient-info h2 { font-size: 18px; font-weight: 700; }
+  .patient-info p { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+  .patient-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  .tag-blue { background: #DBEAFE; color: #1D4ED8; }
+  .tag-green { background: #DCFCE7; color: #15803D; }
+  .tag-purple { background: #EDE9FE; color: #6D28D9; }
+  [data-theme="dark"] .tag-blue { background: #1E3A6E; color: #93C5FD; }
+  [data-theme="dark"] .tag-green { background: #14532D; color: #86EFAC; }
+  [data-theme="dark"] .tag-purple { background: #3B1C6E; color: #C4B5FD; }
+
+  /* big record button */
+  .record-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 40px 20px;
+  }
+  .record-btn {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    transition: all var(--transition);
+    box-shadow: 0 0 0 0 rgba(220,38,38,.4);
+    position: relative;
+  }
+  .record-btn.idle {
+    background: var(--primary);
+    color: #fff;
+  }
+  .record-btn.idle:hover {
+    background: var(--primary-h);
+    transform: scale(1.05);
+  }
+  .record-btn.recording {
+    background: var(--danger);
+    color: #fff;
+    animation: pulse-ring 1.6s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0%   { box-shadow: 0 0 0 0 rgba(220,38,38,.4); }
+    70%  { box-shadow: 0 0 0 22px rgba(220,38,38,0); }
+    100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); }
+  }
+  .record-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+  }
+  .record-sublabel {
+    font-size: 13px;
+    color: var(--text-2);
+    text-align: center;
+  }
+  .timer {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--danger);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* waveform placeholder */
+  .waveform {
+    width: 100%;
+    height: 56px;
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .waveform.visible { opacity: 1; }
+  .waveform-bar {
+    width: 4px;
+    background: var(--primary);
+    border-radius: 2px;
+    animation: wave-anim 1s ease-in-out infinite;
+  }
+  @keyframes wave-anim {
+    0%, 100% { height: 8px; }
+    50% { height: 40px; }
+  }
+
+  /* session metadata */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .meta-item {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .meta-item label {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+  .meta-item select, .meta-item input {
+    width: 100%;
+    background: none;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  .meta-item select option { background: var(--surface); }
+
+  /* ─── PAGE 2: PROCESSING ─────────────────────────────────────── */
+  .processing-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 20px 32px;
+    gap: 16px;
+    text-align: center;
+  }
+  .spinner-ring {
+    width: 64px; height: 64px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .proc-step-list { width: 100%; }
+  .proc-step {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    transition: background var(--transition);
+  }
+  .proc-step + .proc-step { border-top: 1px solid var(--border); }
+  .proc-icon {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .proc-icon.done   { background: #DCFCE7; }
+  .proc-icon.active { background: #DBEAFE; }
+  .proc-icon.wait   { background: var(--surface2); }
+  [data-theme="dark"] .proc-icon.done   { background: #14532D; }
+  [data-theme="dark"] .proc-icon.active { background: #1E3A6E; }
+  .proc-text { flex: 1; }
+  .proc-text strong { font-size: 14px; font-weight: 600; display: block; }
+  .proc-text span { font-size: 12px; color: var(--text-2); }
+  .proc-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .proc-badge.done   { background: #DCFCE7; color: #15803D; }
+  .proc-badge.active { background: #DBEAFE; color: #1D4ED8; }
+  .proc-badge.wait   { background: var(--surface2); color: var(--text-3); }
+  [data-theme="dark"] .proc-badge.done   { background: #14532D; color: #86EFAC; }
+  [data-theme="dark"] .proc-badge.active { background: #1E3A6E; color: #93C5FD; }
+
+  .transcript-preview {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text-2);
+    border-left: 3px solid var(--primary);
+    font-style: italic;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+
+  /* ─── PAGE 3: REVIEW ─────────────────────────────────────────── */
+  .notes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) { .notes-grid { grid-template-columns: 1fr; } }
+
+  .note-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: all var(--transition);
+    position: relative;
+  }
+  .note-card.pending {
+    opacity: .55;
+    pointer-events: none;
+  }
+  .note-card.ready:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    transform: translateY(-1px);
+  }
+  .note-card.approved {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px rgba(22,163,74,.12);
+  }
+  .note-card.editing {
+    border-color: var(--warning);
+    box-shadow: 0 0 0 3px rgba(217,119,6,.12);
+  }
+
+  .note-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .note-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .note-title { font-size: 13px; font-weight: 700; flex: 1; }
+  .note-status {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .note-status.pending  { background: var(--surface2); color: var(--text-3); }
+  .note-status.ready    { background: #DBEAFE; color: #1D4ED8; }
+  .note-status.approved { background: #DCFCE7; color: #15803D; }
+  .note-status.editing  { background: #FEF3C7; color: #92400E; }
+  [data-theme="dark"] .note-status.ready    { background: #1E3A6E; color: #93C5FD; }
+  [data-theme="dark"] .note-status.approved { background: #14532D; color: #86EFAC; }
+  [data-theme="dark"] .note-status.editing  { background: #451A03; color: #FCD34D; }
+
+  .note-body {
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--text-2);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 72px;
+  }
+  .note-body.loading {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dot-pulse {
+    display: flex; gap: 4px;
+  }
+  .dot-pulse span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-3);
+    animation: dot-bounce 1.2s ease-in-out infinite;
+  }
+  .dot-pulse span:nth-child(2) { animation-delay: .2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: .4s; }
+  @keyframes dot-bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-6px); }
+  }
+
+  .note-footer {
+    padding: 10px 16px 14px;
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    transition: all var(--transition);
+    text-align: center;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--primary-h); }
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--border); }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+  }
+  .btn-danger-ghost {
+    background: none;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* inline editor modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    width: 100%; max-width: 640px;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 64px rgba(0,0,0,.25);
+  }
+  .modal-head {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .modal-head h3 { font-size: 16px; font-weight: 700; flex: 1; }
+  .modal-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .modal-close:hover { background: var(--border); }
+  .modal-body {
+    padding: 20px 24px;
+  }
+  .field-group + .field-group { margin-top: 16px; }
+  .field-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--text-3);
+    margin-bottom: 6px;
+  }
+  .field-group textarea, .field-group input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    transition: border-color var(--transition);
+  }
+  .field-group textarea:focus, .field-group input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+  }
+  .modal-foot {
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 10px; justify-content: flex-end;
+  }
+
+  /* ─── PAGE 4: SEND ───────────────────────────────────────────── */
+  .send-summary {
+    display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .send-stat {
+    flex: 1; min-width: 100px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .send-stat .num { font-size: 28px; font-weight: 800; color: var(--primary); }
+  .send-stat .lbl { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+
+  .recipient-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+  }
+  .recipient-row + .recipient-row { margin-top: 8px; }
+  .recipient-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--border); display: flex; align-items: center;
+    justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+  .recipient-info { flex: 1; }
+  .recipient-info strong { font-size: 13px; font-weight: 600; display: block; }
+  .recipient-info span { font-size: 12px; color: var(--text-2); }
+  .recipient-docs {
+    display: flex; gap: 4px; flex-wrap: wrap;
+  }
+
+  /* ─── PAGE 5: DONE ───────────────────────────────────────────── */
+  .success-hero {
+    text-align: center; padding: 48px 20px 32px;
+  }
+  .checkmark {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #DCFCE7; color: var(--success);
+    font-size: 32px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+  }
+  [data-theme="dark"] .checkmark { background: #14532D; }
+
+  /* ─── UTILITY ────────────────────────────────────────────────── */
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .justify-between { justify-content: space-between; }
+  .mt-8  { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .mb-16 { margin-bottom: 16px; }
+  .w-full { width: 100%; }
+  .text-sm { font-size: 13px; }
+  .text-xs { font-size: 11px; }
+  .font-bold { font-weight: 700; }
+  .text-muted { color: var(--text-2); }
+  .text-center { text-align: center; }
+
+  /* big action button */
+  .cta-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700;
+    background: var(--primary); color: #fff;
+    transition: all var(--transition);
+    margin-top: 20px;
+  }
+  .cta-btn:hover { background: var(--primary-h); transform: translateY(-1px); }
+  .cta-btn.danger { background: var(--danger); }
+  .cta-btn.success { background: var(--success); }
+
+  /* progress bar */
+  .progress-bar {
+    width: 100%; height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 3px;
+    transition: width .6s ease;
+  }
+
+  /* annotation callouts */
+  .callout {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #1E40AF;
+    margin-top: 16px;
+  }
+  [data-theme="dark"] .callout {
+    background: #1E3A6E22;
+    border-color: #1E3A6E;
+    color: #93C5FD;
+  }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* divider */
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* inline edit area for the note */
+  .inline-edit {
+    display: none;
+    padding: 0 16px 16px;
+  }
+  .inline-edit.open { display: block; }
+  .inline-edit textarea {
+    width: 100%;
+    min-height: 120px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text);
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+  }
+  .inline-edit textarea:focus {
+    border-color: var(--warning);
+    box-shadow: 0 0 0 3px rgba(217,119,6,.1);
+  }
+
+  /* pending overlay */
+  .pending-overlay {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 8px,
+      rgba(0,0,0,.015) 8px,
+      rgba(0,0,0,.015) 16px
+    );
+    border-radius: var(--radius);
+    pointer-events: none;
+  }
+  [data-theme="dark"] .pending-overlay {
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 8px,
+      rgba(255,255,255,.015) 8px,
+      rgba(255,255,255,.015) 16px
+    );
+  }
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ TOPBAR ═══════════════════════════════════════ -->
+<header class="topbar">
+  <div class="logo">wellQ <span>Clinical Notes</span></div>
+  <div class="topbar-spacer"></div>
+
+  <!-- Language switcher  [ANNOTATION] -->
+  <div class="lang-switch">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('pt')">PT</button>
+    <button class="lang-btn" onclick="setLang('es')">ES</button>
+  </div>
+  <span class="ann">LANG</span>
+
+  <!-- Dark mode toggle  [ANNOTATION] -->
+  <button class="theme-btn" onclick="toggleTheme()" title="Toggle dark/light mode">
+    <span id="theme-icon">🌙</span>
+  </button>
+  <span class="ann">THEME</span>
+
+  <!-- Doctor chip -->
+  <div class="doctor-chip">
+    <div class="avatar">DR</div>
+    Dr. Rivera
+  </div>
+</header>
+
+<!-- ═══════════════ FLOW STEPPER ════════════════════════════════ -->
+<nav class="flow-nav">
+  <div class="step active" id="step-1" onclick="goto(1)">
+    <div class="step-num">1</div>
+    <span id="t-step1">Record Session</span>
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step" id="step-2" onclick="goto(2)">
+    <div class="step-num">2</div>
+    <span id="t-step2">Processing</span>
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step" id="step-3" onclick="goto(3)">
+    <div class="step-num">3</div>
+    <span id="t-step3">Review Notes</span>
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step" id="step-4" onclick="goto(4)">
+    <div class="step-num">4</div>
+    <span id="t-step4">Send</span>
+  </div>
+  <div class="step-arrow">›</div>
+  <div class="step" id="step-5" onclick="goto(5)">
+    <div class="step-num">5</div>
+    <span id="t-step5">Done</span>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════
+     PAGE 1 — RECORD SESSION
+════════════════════════════════════════════════════════════════ -->
+<main class="page active" id="page-1">
+
+  <!-- Patient card -->
+  <div class="card">
+    <div class="patient-header">
+      <div class="patient-avatar">SJ</div>
+      <div class="patient-info">
+        <h2>Sarah Johnson</h2>
+        <p>DOB: 12 Mar 1982 · #PT-00847</p>
+        <div class="patient-tags">
+          <span class="tag tag-blue">Osteopathy</span>
+          <span class="tag tag-green">Session 4</span>
+          <span class="tag tag-purple">Lower Back Pain</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-title">Session metadata <span class="ann">PRE-FILLED FROM APPOINTMENT</span></p>
+    <div class="meta-grid">
+      <div class="meta-item">
+        <label id="t-sessiontype">Session Type</label>
+        <select><option>Follow-up</option><option>Initial</option><option>Discharge</option></select>
+      </div>
+      <div class="meta-item">
+        <label id="t-referredby">Referred by</label>
+        <select><option>Dr. Patel (GP)</option><option>Self-referral</option><option>Mr. Brooks (Ortho)</option></select>
+      </div>
+      <div class="meta-item">
+        <label id="t-date">Date</label>
+        <input type="text" value="16 Mar 2026" readonly>
+      </div>
+    </div>
+  </div>
+
+  <!-- Record control -->
+  <div class="card mt-16">
+    <p class="section-title">Session recording <span class="ann">CORE INTERACTION</span></p>
+
+    <div class="record-zone">
+      <div class="waveform" id="waveform">
+        <!-- bars injected by JS -->
+      </div>
+
+      <div id="timer" class="timer" style="display:none">00:00</div>
+
+      <button class="record-btn idle" id="record-btn" onclick="toggleRecord()">
+        🎙
+      </button>
+
+      <div>
+        <p class="record-label" id="t-rec-label">Tap to start recording</p>
+        <p class="record-sublabel" id="t-rec-sub">Audio is processed locally — never stored</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <span class="callout-icon">🔒</span>
+      <span id="t-privacy">Audio is encrypted and sent directly to Speechmatics for transcription. It is never stored on WellQ servers.</span>
+    </div>
+
+    <button class="cta-btn" id="stop-btn" style="display:none" onclick="stopAndProcess()">
+      ⏹ Stop &amp; Generate Notes
+    </button>
+  </div>
+
+  <!-- Quick notes -->
+  <div class="card mt-16">
+    <p class="section-title">Quick clinical flags <span class="ann">OPTIONAL — PRE-FILLS AI CONTEXT</span></p>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:4px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox"> <span id="t-flag1">Red flag present</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" checked> <span id="t-flag2">Referral needed</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+        <input type="checkbox"> <span id="t-flag3">Medication change</span>
+      </label>
+    </div>
+  </div>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════
+     PAGE 2 — PROCESSING
+════════════════════════════════════════════════════════════════ -->
+<main class="page" id="page-2">
+
+  <div class="card">
+    <div class="processing-hero">
+      <div class="spinner-ring" id="proc-spinner"></div>
+      <div>
+        <h2 style="font-size:18px;font-weight:700;" id="t-proc-title">Generating your notes…</h2>
+        <p class="text-muted text-sm mt-8" id="t-proc-sub">This usually takes 20–40 seconds</p>
+      </div>
+      <div class="progress-bar" style="width:320px;max-width:100%">
+        <div class="progress-fill" id="proc-progress" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="section-title">Pipeline status <span class="ann">REAL-TIME STEPS</span></p>
+
+    <div class="proc-step-list">
+      <div class="proc-step">
+        <div class="proc-icon done">✅</div>
+        <div class="proc-text">
+          <strong id="t-ps1">Audio uploaded</strong>
+          <span>24.3 MB · encrypted · TLS 1.3</span>
+        </div>
+        <span class="proc-badge done" id="t-pb1">Done</span>
+      </div>
+      <div class="proc-step">
+        <div class="proc-icon active">🎙</div>
+        <div class="proc-text">
+          <strong id="t-ps2">Transcribing via Speechmatics</strong>
+          <span id="t-ps2-sub">Speaker diarization enabled · EN / ES / PT</span>
+        </div>
+        <span class="proc-badge active" id="t-pb2">In progress</span>
+      </div>
+      <div class="proc-step">
+        <div class="proc-icon wait">📋</div>
+        <div class="proc-text">
+          <strong id="t-ps3">Generating SOAP notes</strong>
+          <span id="t-ps3-sub">Subjective · Objective · Assessment · Plan</span>
+        </div>
+        <span class="proc-badge wait" id="t-pb3">Waiting</span>
+      </div>
+      <div class="proc-step">
+        <div class="proc-icon wait">✉️</div>
+        <div class="proc-text">
+          <strong id="t-ps4">Drafting letters</strong>
+          <span id="t-ps4-sub">Summary · Referral · Thank-you</span>
+        </div>
+        <span class="proc-badge wait" id="t-pb4">Waiting</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="section-title">Transcript preview <span class="ann">LIVE — SCROLLABLE</span></p>
+    <div class="transcript-preview" id="transcript-preview">
+      [Transcript will appear here as Speechmatics processes the audio…]
+    </div>
+  </div>
+
+  <button class="cta-btn" onclick="goto(3)" style="margin-top:16px;" id="t-review-btn">
+    📋 Review Generated Notes
+  </button>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════
+     PAGE 3 — REVIEW NOTES
+════════════════════════════════════════════════════════════════ -->
+<main class="page" id="page-3">
+
+  <!-- Bulk actions bar -->
+  <div class="card" style="padding:14px 20px;">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-12">
+        <div>
+          <span style="font-size:20px;font-weight:800;color:var(--success);" id="approved-count">2</span>
+          <span class="text-muted text-xs"> / 5 </span>
+          <span class="text-xs font-bold" id="t-approved-lbl">approved</span>
+        </div>
+        <div class="progress-bar" style="width:200px;margin-top:0;">
+          <div class="progress-fill" id="review-progress" style="width:40%"></div>
+        </div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-ghost" style="flex:none;font-size:12px;padding:8px 14px;" onclick="approveAll()" id="t-approve-all">✓ Approve all</button>
+        <button class="btn btn-primary" style="flex:none;font-size:12px;padding:8px 14px;" onclick="goto(4)" id="t-proceed-send">→ Proceed to Send</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-title mt-16" id="t-notes-title">Generated documents <span class="ann">CARDS UNLOCK AS AI COMPLETES EACH ONE</span></p>
+
+  <div class="notes-grid">
+
+    <!-- Note 1: SOAP Notes — APPROVED -->
+    <div class="note-card approved" id="nc-1">
+      <div class="note-header">
+        <div class="note-icon" style="background:#DBEAFE;">📋</div>
+        <div class="note-title" id="t-nc1-title">SOAP Session Notes</div>
+        <span class="note-status approved" id="t-nc1-status">Approved</span>
+      </div>
+      <div class="note-body">
+        <strong>S:</strong> Patient reports significant improvement in lower back pain (5/10 → 3/10). Reduced radiating pain. Able to sit for longer periods.<br>
+        <strong>O:</strong> Lumbar flexion 60° (was 45°). SLR negative bilat. Reduced tenderness L4/L5…
+      </div>
+      <div class="note-footer">
+        <button class="btn btn-ghost" onclick="openEdit('SOAP Session Notes', 1)">✏️ Edit</button>
+        <button class="btn btn-success" style="flex:none;padding:8px 14px;" disabled>✓ Approved</button>
+      </div>
+    </div>
+
+    <!-- Note 2: Summary Letter — APPROVED -->
+    <div class="note-card approved" id="nc-2">
+      <div class="note-header">
+        <div class="note-icon" style="background:#DCFCE7;">📨</div>
+        <div class="note-title" id="t-nc2-title">Patient Summary Letter</div>
+        <span class="note-status approved" id="t-nc2-status">Approved</span>
+      </div>
+      <div class="note-body">
+        Dear Sarah, Following our session on 16 March 2026, I am pleased to note your continued progress. Your lower back pain has improved from 5/10 to 3/10…
+      </div>
+      <div class="note-footer">
+        <button class="btn btn-ghost" onclick="openEdit('Patient Summary Letter', 2)">✏️ Edit</button>
+        <button class="btn btn-success" style="flex:none;padding:8px 14px;" disabled>✓ Approved</button>
+      </div>
+    </div>
+
+    <!-- Note 3: Referral Letter — READY (editing) -->
+    <div class="note-card editing" id="nc-3">
+      <div class="note-header">
+        <div class="note-icon" style="background:#FEF3C7;">📤</div>
+        <div class="note-title" id="t-nc3-title">Referral to Orthopaedic Consultant</div>
+        <span class="note-status editing" id="t-nc3-status">Editing</span>
+      </div>
+      <div class="note-body" id="nb-3">
+        Dear Mr. Brooks, I am writing to refer Ms. Sarah Johnson, a 44-year-old female presenting with a 6-month history of lower back pain with intermittent right leg radiculopathy. Despite conservative management…
+      </div>
+      <div class="inline-edit open" id="ie-3">
+        <textarea rows="5">Dear Mr. Brooks,
+
+I am writing to refer Ms. Sarah Johnson, a 44-year-old female presenting with a 6-month history of lower back pain with intermittent right leg radiculopathy.
+
+Despite conservative management with osteopathic manual therapy over 4 sessions, imaging referral is warranted given the persistent neurological symptoms. MRI lumbar spine requested.
+
+Yours sincerely,
+Dr. Rivera</textarea>
+      </div>
+      <div class="note-footer">
+        <button class="btn btn-ghost" onclick="cancelEdit(3)" id="t-cancel-edit">✕ Cancel</button>
+        <button class="btn btn-primary" onclick="saveEdit(3)" id="t-save-approve">💾 Save &amp; Approve</button>
+      </div>
+    </div>
+
+    <!-- Note 4: Thank You Letter — READY -->
+    <div class="note-card ready" id="nc-4">
+      <div class="note-header">
+        <div class="note-icon" style="background:#EDE9FE;">🤝</div>
+        <div class="note-title" id="t-nc4-title">Thank You for Referral</div>
+        <span class="note-status ready" id="t-nc4-status">Ready</span>
+      </div>
+      <div class="note-body" id="nb-4">
+        Dear Dr. Patel, Thank you for referring Ms. Sarah Johnson. She has responded well to a course of osteopathic manual therapy targeting the lumbar spine and sacroiliac joint…
+      </div>
+      <div class="note-footer">
+        <button class="btn btn-ghost" onclick="openEdit('Thank You for Referral', 4)">✏️ Edit</button>
+        <button class="btn btn-primary" onclick="approveNote(4)" id="t-approve-btn">✓ Approve</button>
+      </div>
+    </div>
+
+    <!-- Note 5: Appointment Note #2 — PENDING (AI still generating) -->
+    <div class="note-card pending" id="nc-5">
+      <div class="pending-overlay"></div>
+      <div class="note-header">
+        <div class="note-icon" style="background:var(--surface2);">📝</div>
+        <div class="note-title" id="t-nc5-title">Second Appointment Note</div>
+        <span class="note-status pending" id="t-nc5-status">Generating…</span>
+      </div>
+      <div class="note-body loading">
+        <div class="dot-pulse"><span></span><span></span><span></span></div>
+        <span class="text-xs text-muted" id="t-nc5-gen">AI is writing this document…</span>
+      </div>
+      <div class="note-footer">
+        <button class="btn btn-ghost" disabled>✏️ Edit</button>
+        <button class="btn btn-ghost" disabled id="t-approve-pending">Approve</button>
+      </div>
+    </div>
+
+  </div><!-- /notes-grid -->
+
+  <div class="callout mt-16">
+    <span class="callout-icon">💡</span>
+    <span id="t-review-hint">Each document is generated independently. You can edit any note inline or in the full editor. Only approved notes will be sent.</span>
+  </div>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════
+     PAGE 4 — SEND
+════════════════════════════════════════════════════════════════ -->
+<main class="page" id="page-4">
+
+  <div class="card">
+    <p class="section-title" id="t-send-summary-title">Sending summary <span class="ann">AUTO-ROUTED FROM METADATA</span></p>
+    <div class="send-summary">
+      <div class="send-stat"><div class="num">4</div><div class="lbl" id="t-docs-approved">docs approved</div></div>
+      <div class="send-stat"><div class="num">3</div><div class="lbl" id="t-recipients-lbl">recipients</div></div>
+      <div class="send-stat"><div class="num" style="color:var(--success);">1</div><div class="lbl" id="t-emr-lbl">EMR update</div></div>
+    </div>
+
+    <p class="section-title mt-16" id="t-routing-title">Document routing <span class="ann">EDITABLE BEFORE SEND</span></p>
+
+    <div class="recipient-row">
+      <div class="recipient-icon">👤</div>
+      <div class="recipient-info">
+        <strong>Sarah Johnson (Patient)</strong>
+        <span>sarah.johnson@email.com</span>
+      </div>
+      <div class="recipient-docs">
+        <span class="tag tag-green" style="font-size:10px;">Summary Letter</span>
+      </div>
+    </div>
+
+    <div class="recipient-row mt-8">
+      <div class="recipient-icon">👨‍⚕️</div>
+      <div class="recipient-info">
+        <strong>Dr. Patel (GP)</strong>
+        <span>c.patel@nhs.uk</span>
+      </div>
+      <div class="recipient-docs">
+        <span class="tag tag-blue" style="font-size:10px;">Thank You Letter</span>
+        <span class="tag tag-blue" style="font-size:10px;">SOAP Notes</span>
+      </div>
+    </div>
+
+    <div class="recipient-row mt-8">
+      <div class="recipient-icon">🏥</div>
+      <div class="recipient-info">
+        <strong>Mr. Brooks (Orthopaedic)</strong>
+        <span>j.brooks@spinalclinic.co.uk</span>
+      </div>
+      <div class="recipient-docs">
+        <span class="tag tag-purple" style="font-size:10px;">Referral Letter</span>
+      </div>
+    </div>
+
+    <div class="recipient-row mt-8" style="background:var(--surface2);">
+      <div class="recipient-icon" style="background:var(--border);">🗄️</div>
+      <div class="recipient-info">
+        <strong id="t-emr-name">WellQ EMR — Patient Record</strong>
+        <span id="t-emr-sub">Auto-filed to #PT-00847 · All approved notes</span>
+      </div>
+      <div class="recipient-docs">
+        <span class="tag tag-purple" style="font-size:10px;" id="t-emr-tag">Auto-filed</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="section-title" id="t-schedule-title">Delivery timing <span class="ann">DEFAULT: IMMEDIATELY</span></p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" style="flex:none;padding:10px 20px;font-size:13px;" id="t-send-now">⚡ Send now</button>
+      <button class="btn btn-ghost" style="flex:none;padding:10px 20px;font-size:13px;" id="t-schedule">🕐 Schedule</button>
+    </div>
+  </div>
+
+  <div class="callout mt-16">
+    <span class="callout-icon">⚠️</span>
+    <span id="t-send-warn">Please confirm that all recipient details are correct before sending. Emails are delivered via NHS-compliant encrypted relay.</span>
+  </div>
+
+  <button class="cta-btn success" onclick="sendAll()">
+    ✉️ <span id="t-confirm-send">Confirm &amp; Send All</span>
+  </button>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════
+     PAGE 5 — DONE
+════════════════════════════════════════════════════════════════ -->
+<main class="page" id="page-5">
+
+  <div class="card">
+    <div class="success-hero">
+      <div class="checkmark">✓</div>
+      <h2 style="font-size:22px;font-weight:800;" id="t-done-title">Notes sent successfully</h2>
+      <p class="text-muted text-sm mt-8" id="t-done-sub">All 4 approved documents have been delivered and filed</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <p class="section-title" id="t-delivery-log">Delivery log</p>
+    <div class="proc-step-list">
+      <div class="proc-step">
+        <div class="proc-icon done">✅</div>
+        <div class="proc-text">
+          <strong id="t-log1">Summary letter → Sarah Johnson</strong>
+          <span id="t-log1-sub">Delivered · 16 Mar 2026 · 14:32</span>
+        </div>
+        <span class="proc-badge done" id="t-log1-badge">Sent</span>
+      </div>
+      <div class="proc-step">
+        <div class="proc-icon done">✅</div>
+        <div class="proc-text">
+          <strong id="t-log2">SOAP Notes + Thank You → Dr. Patel</strong>
+          <span id="t-log2-sub">Delivered · 16 Mar 2026 · 14:32</span>
+        </div>
+        <span class="proc-badge done" id="t-log2-badge">Sent</span>
+      </div>
+      <div class="proc-step">
+        <div class="proc-icon done">✅</div>
+        <div class="proc-text">
+          <strong id="t-log3">Referral Letter → Mr. Brooks</strong>
+          <span id="t-log3-sub">Delivered · 16 Mar 2026 · 14:32</span>
+        </div>
+        <span class="proc-badge done" id="t-log3-badge">Sent</span>
+      </div>
+      <div class="proc-step">
+        <div class="proc-icon done">✅</div>
+        <div class="proc-text">
+          <strong id="t-log4">EMR — WellQ Patient Record updated</strong>
+          <span id="t-log4-sub">Filed to #PT-00847</span>
+        </div>
+        <span class="proc-badge done" id="t-log4-badge">Filed</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;">
+    <button class="cta-btn" style="margin-top:0;" onclick="newSession()" id="t-new-session">
+      ➕ New Session
+    </button>
+    <button class="cta-btn" style="margin-top:0;background:var(--surface2);color:var(--text);" onclick="goto(3)" id="t-view-notes">
+      📄 View Notes
+    </button>
+  </div>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════════
+     EDIT MODAL
+════════════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="note-icon" style="background:#FEF3C7;">✏️</div>
+      <h3 id="modal-title">Edit Note</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-group">
+        <label id="t-modal-addressee">Addressee / Recipient</label>
+        <input type="text" value="Mr. J. Brooks, Orthopaedic Consultant" id="modal-addressee">
+      </div>
+      <div class="field-group">
+        <label id="t-modal-subject">Subject / Re:</label>
+        <input type="text" value="Re: Ms. Sarah Johnson – Orthopaedic Referral">
+      </div>
+      <div class="field-group">
+        <label id="t-modal-body">Letter body</label>
+        <textarea rows="10" id="modal-body-text">Dear Mr. Brooks,
+
+I am writing to refer Ms. Sarah Johnson, a 44-year-old female presenting with a 6-month history of lower back pain with intermittent right leg radiculopathy.
+
+Despite conservative management with osteopathic manual therapy over 4 sessions, imaging referral is warranted given the persistent neurological symptoms.
+
+MRI lumbar spine requested. Happy to discuss further.
+
+Yours sincerely,
+Dr. Rivera</textarea>
+      </div>
+      <div class="callout">
+        <span class="callout-icon">🤖</span>
+        <span id="t-modal-hint">AI-generated based on session transcript. Review carefully before approving.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" style="flex:none;padding:10px 20px;" onclick="closeModal()" id="t-modal-cancel">Cancel</button>
+      <button class="btn btn-primary" style="flex:none;padding:10px 20px;" onclick="closeModal(); approveNote(currentEditNote)" id="t-modal-approve">Save &amp; Approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════════ -->
+<script>
+  /* ─── STATE ─────────────────────────────────────────────────── */
+  let currentPage = 1;
+  let recording = false;
+  let timerInterval = null;
+  let timerSec = 0;
+  let procInterval = null;
+  let currentEditNote = null;
+  let approvedNotes = new Set([1, 2]);
+  let lang = 'en';
+
+  /* ─── TRANSLATIONS ───────────────────────────────────────────── */
+  const T = {
+    en: {
+      'step1':'Record Session','step2':'Processing','step3':'Review Notes','step4':'Send','step5':'Done',
+      'sessiontype':'Session Type','referredby':'Referred by','date':'Date',
+      'rec-label':'Tap to start recording','rec-sub':'Audio is processed locally — never stored',
+      'privacy':'Audio is encrypted and sent directly to Speechmatics for transcription. It is never stored on WellQ servers.',
+      'flag1':'Red flag present','flag2':'Referral needed','flag3':'Medication change',
+      'proc-title':'Generating your notes…','proc-sub':'This usually takes 20–40 seconds',
+      'ps1':'Audio uploaded','pb1':'Done','ps2':'Transcribing via Speechmatics',
+      'ps2-sub':'Speaker diarization enabled · EN / ES / PT',
+      'ps3':'Generating SOAP notes','ps3-sub':'Subjective · Objective · Assessment · Plan',
+      'ps4':'Drafting letters','ps4-sub':'Summary · Referral · Thank-you',
+      'pb2':'In progress','pb3':'Waiting','pb4':'Waiting',
+      'review-btn':'📋 Review Generated Notes',
+      'approved-lbl':'approved','approve-all':'✓ Approve all','proceed-send':'→ Proceed to Send',
+      'notes-title':'Generated documents',
+      'nc1-title':'SOAP Session Notes','nc1-status':'Approved',
+      'nc2-title':'Patient Summary Letter','nc2-status':'Approved',
+      'nc3-title':'Referral to Orthopaedic Consultant','nc3-status':'Editing',
+      'nc4-title':'Thank You for Referral','nc4-status':'Ready',
+      'nc5-title':'Second Appointment Note','nc5-status':'Generating…',
+      'cancel-edit':'✕ Cancel','save-approve':'💾 Save & Approve',
+      'approve-btn':'✓ Approve','approve-pending':'Approve',
+      'nc5-gen':'AI is writing this document…',
+      'review-hint':'Each document is generated independently. You can edit any note inline or in the full editor. Only approved notes will be sent.',
+      'send-summary-title':'Sending summary','docs-approved':'docs approved',
+      'recipients-lbl':'recipients','emr-lbl':'EMR update',
+      'routing-title':'Document routing','schedule-title':'Delivery timing',
+      'send-now':'⚡ Send now','schedule':'🕐 Schedule',
+      'emr-name':'WellQ EMR — Patient Record','emr-sub':'Auto-filed to #PT-00847 · All approved notes','emr-tag':'Auto-filed',
+      'send-warn':'Please confirm that all recipient details are correct before sending. Emails are delivered via NHS-compliant encrypted relay.',
+      'confirm-send':'Confirm & Send All',
+      'done-title':'Notes sent successfully','done-sub':'All 4 approved documents have been delivered and filed',
+      'delivery-log':'Delivery log',
+      'log1':'Summary letter → Sarah Johnson','log1-sub':'Delivered · 16 Mar 2026 · 14:32','log1-badge':'Sent',
+      'log2':'SOAP Notes + Thank You → Dr. Patel','log2-sub':'Delivered · 16 Mar 2026 · 14:32','log2-badge':'Sent',
+      'log3':'Referral Letter → Mr. Brooks','log3-sub':'Delivered · 16 Mar 2026 · 14:32','log3-badge':'Sent',
+      'log4':'EMR — WellQ Patient Record updated','log4-sub':'Filed to #PT-00847','log4-badge':'Filed',
+      'new-session':'➕ New Session','view-notes':'📄 View Notes',
+      'modal-addressee':'Addressee / Recipient','modal-subject':'Subject / Re:','modal-body':'Letter body',
+      'modal-hint':'AI-generated based on session transcript. Review carefully before approving.',
+      'modal-cancel':'Cancel','modal-approve':'Save & Approve',
+    },
+    pt: {
+      'step1':'Gravar Sessão','step2':'Processando','step3':'Revisar Notas','step4':'Enviar','step5':'Concluído',
+      'sessiontype':'Tipo de Sessão','referredby':'Encaminhado por','date':'Data',
+      'rec-label':'Toque para iniciar gravação','rec-sub':'Áudio processado localmente — nunca armazenado',
+      'privacy':'O áudio é criptografado e enviado diretamente ao Speechmatics. Nunca armazenado nos servidores WellQ.',
+      'flag1':'Sinal de alerta','flag2':'Encaminhamento necessário','flag3':'Mudança de medicação',
+      'proc-title':'Gerando suas notas…','proc-sub':'Geralmente leva 20–40 segundos',
+      'ps1':'Áudio enviado','pb1':'Concluído','ps2':'Transcrevendo via Speechmatics',
+      'ps2-sub':'Diarização de falantes · EN / ES / PT',
+      'ps3':'Gerando notas SOAP','ps3-sub':'Subjetivo · Objetivo · Avaliação · Plano',
+      'ps4':'Redigindo cartas','ps4-sub':'Resumo · Encaminhamento · Agradecimento',
+      'pb2':'Em andamento','pb3':'Aguardando','pb4':'Aguardando',
+      'review-btn':'📋 Revisar Notas Geradas',
+      'approved-lbl':'aprovadas','approve-all':'✓ Aprovar tudo','proceed-send':'→ Prosseguir para Envio',
+      'notes-title':'Documentos gerados',
+      'nc1-title':'Notas SOAP da Sessão','nc1-status':'Aprovado',
+      'nc2-title':'Carta Resumo ao Paciente','nc2-status':'Aprovado',
+      'nc3-title':'Encaminhamento ao Ortopedista','nc3-status':'Editando',
+      'nc4-title':'Agradecimento pelo Encaminhamento','nc4-status':'Pronto',
+      'nc5-title':'Nota da Segunda Consulta','nc5-status':'Gerando…',
+      'cancel-edit':'✕ Cancelar','save-approve':'💾 Salvar & Aprovar',
+      'approve-btn':'✓ Aprovar','approve-pending':'Aprovar',
+      'nc5-gen':'IA está escrevendo este documento…',
+      'review-hint':'Cada documento é gerado de forma independente. Você pode editar inline ou no editor completo.',
+      'send-summary-title':'Resumo de envio','docs-approved':'docs aprovados',
+      'recipients-lbl':'destinatários','emr-lbl':'atualização EMR',
+      'routing-title':'Roteamento de documentos','schedule-title':'Horário de entrega',
+      'send-now':'⚡ Enviar agora','schedule':'🕐 Agendar',
+      'emr-name':'WellQ EMR — Prontuário do Paciente','emr-sub':'Arquivado em #PT-00847 · Todas as notas aprovadas','emr-tag':'Auto-arquivado',
+      'send-warn':'Confirme que todos os dados dos destinatários estão corretos. E-mails enviados via relay criptografado.',
+      'confirm-send':'Confirmar & Enviar Tudo',
+      'done-title':'Notas enviadas com sucesso','done-sub':'4 documentos aprovados entregues e arquivados',
+      'delivery-log':'Registro de entrega',
+      'log1':'Carta resumo → Sarah Johnson','log1-sub':'Entregue · 16 Mar 2026 · 14:32','log1-badge':'Enviado',
+      'log2':'Notas SOAP + Agradecimento → Dr. Patel','log2-sub':'Entregue · 16 Mar 2026 · 14:32','log2-badge':'Enviado',
+      'log3':'Carta de Encaminhamento → Sr. Brooks','log3-sub':'Entregue · 16 Mar 2026 · 14:32','log3-badge':'Enviado',
+      'log4':'EMR — Prontuário WellQ atualizado','log4-sub':'Arquivado em #PT-00847','log4-badge':'Arquivado',
+      'new-session':'➕ Nova Sessão','view-notes':'📄 Ver Notas',
+      'modal-addressee':'Destinatário','modal-subject':'Assunto / Re:','modal-body':'Corpo da carta',
+      'modal-hint':'Gerado por IA com base na transcrição. Revise antes de aprovar.',
+      'modal-cancel':'Cancelar','modal-approve':'Salvar & Aprovar',
+    },
+    es: {
+      'step1':'Grabar Sesión','step2':'Procesando','step3':'Revisar Notas','step4':'Enviar','step5':'Listo',
+      'sessiontype':'Tipo de Sesión','referredby':'Derivado por','date':'Fecha',
+      'rec-label':'Toca para iniciar grabación','rec-sub':'Audio procesado localmente — nunca almacenado',
+      'privacy':'El audio se cifra y envía directamente a Speechmatics. Nunca se almacena en servidores WellQ.',
+      'flag1':'Señal de alerta','flag2':'Derivación necesaria','flag3':'Cambio de medicación',
+      'proc-title':'Generando tus notas…','proc-sub':'Generalmente tarda 20–40 segundos',
+      'ps1':'Audio subido','pb1':'Listo','ps2':'Transcribiendo con Speechmatics',
+      'ps2-sub':'Diarización de hablantes · EN / ES / PT',
+      'ps3':'Generando notas SOAP','ps3-sub':'Subjetivo · Objetivo · Evaluación · Plan',
+      'ps4':'Redactando cartas','ps4-sub':'Resumen · Derivación · Agradecimiento',
+      'pb2':'En progreso','pb3':'Esperando','pb4':'Esperando',
+      'review-btn':'📋 Revisar Notas Generadas',
+      'approved-lbl':'aprobadas','approve-all':'✓ Aprobar todo','proceed-send':'→ Proceder al Envío',
+      'notes-title':'Documentos generados',
+      'nc1-title':'Notas SOAP de Sesión','nc1-status':'Aprobado',
+      'nc2-title':'Carta Resumen al Paciente','nc2-status':'Aprobado',
+      'nc3-title':'Derivación al Consultor Ortopédico','nc3-status':'Editando',
+      'nc4-title':'Agradecimiento por Derivación','nc4-status':'Listo',
+      'nc5-title':'Nota de Segunda Cita','nc5-status':'Generando…',
+      'cancel-edit':'✕ Cancelar','save-approve':'💾 Guardar & Aprobar',
+      'approve-btn':'✓ Aprobar','approve-pending':'Aprobar',
+      'nc5-gen':'La IA está escribiendo este documento…',
+      'review-hint':'Cada documento se genera de forma independiente. Puedes editar en línea o en el editor completo.',
+      'send-summary-title':'Resumen de envío','docs-approved':'docs aprobados',
+      'recipients-lbl':'destinatarios','emr-lbl':'actualización EMR',
+      'routing-title':'Enrutamiento de documentos','schedule-title':'Tiempo de entrega',
+      'send-now':'⚡ Enviar ahora','schedule':'🕐 Programar',
+      'emr-name':'WellQ EMR — Historia Clínica','emr-sub':'Archivado en #PT-00847 · Todas las notas aprobadas','emr-tag':'Auto-archivado',
+      'send-warn':'Confirma que los datos de los destinatarios son correctos. Correos enviados por relay cifrado.',
+      'confirm-send':'Confirmar y Enviar Todo',
+      'done-title':'Notas enviadas con éxito','done-sub':'4 documentos aprobados entregados y archivados',
+      'delivery-log':'Registro de entrega',
+      'log1':'Carta resumen → Sarah Johnson','log1-sub':'Entregado · 16 Mar 2026 · 14:32','log1-badge':'Enviado',
+      'log2':'Notas SOAP + Agradecimiento → Dr. Patel','log2-sub':'Entregado · 16 Mar 2026 · 14:32','log2-badge':'Enviado',
+      'log3':'Carta de Derivación → Sr. Brooks','log3-sub':'Entregado · 16 Mar 2026 · 14:32','log3-badge':'Enviado',
+      'log4':'EMR — Historia WellQ actualizada','log4-sub':'Archivado en #PT-00847','log4-badge':'Archivado',
+      'new-session':'➕ Nueva Sesión','view-notes':'📄 Ver Notas',
+      'modal-addressee':'Destinatario','modal-subject':'Asunto / Re:','modal-body':'Cuerpo de la carta',
+      'modal-hint':'Generado por IA basado en la transcripción. Revisa antes de aprobar.',
+      'modal-cancel':'Cancelar','modal-approve':'Guardar & Aprobar',
+    }
+  };
+
+  function setLang(l) {
+    lang = l;
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.classList.toggle('active', b.textContent.trim().toLowerCase() === l);
+    });
+    applyTranslations();
+  }
+
+  function applyTranslations() {
+    const d = T[lang];
+    for (const [k, v] of Object.entries(d)) {
+      const el = document.getElementById('t-' + k);
+      if (el) el.innerHTML = v;
+    }
+  }
+
+  /* ─── NAVIGATION ─────────────────────────────────────────────── */
+  function goto(n) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + n).classList.add('active');
+    document.querySelectorAll('.step').forEach((s, i) => {
+      s.classList.remove('active', 'done');
+      if (i + 1 < n) s.classList.add('done');
+      if (i + 1 === n) s.classList.add('active');
+    });
+    currentPage = n;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ─── RECORDING ──────────────────────────────────────────────── */
+  function toggleRecord() {
+    if (!recording) startRecord();
+    else stopRecord();
+  }
+
+  function startRecord() {
+    recording = true;
+    timerSec = 0;
+    const btn = document.getElementById('record-btn');
+    btn.className = 'record-btn recording';
+    btn.textContent = '⏹';
+    document.getElementById('timer').style.display = 'block';
+    document.getElementById('stop-btn').style.display = 'flex';
+
+    // waveform
+    const wf = document.getElementById('waveform');
+    wf.classList.add('visible');
+    wf.innerHTML = '';
+    for (let i = 0; i < 32; i++) {
+      const b = document.createElement('div');
+      b.className = 'waveform-bar';
+      b.style.animationDelay = (Math.random() * 1) + 's';
+      b.style.animationDuration = (.6 + Math.random() * .8) + 's';
+      wf.appendChild(b);
+    }
+
+    timerInterval = setInterval(() => {
+      timerSec++;
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      document.getElementById('timer').textContent = m + ':' + s;
+    }, 1000);
+
+    document.getElementById('t-rec-label').textContent = 'Recording in progress…';
+    document.getElementById('t-rec-sub').textContent = 'Tap button or "Stop & Generate" when done';
+  }
+
+  function stopRecord() {
+    recording = false;
+    clearInterval(timerInterval);
+    const btn = document.getElementById('record-btn');
+    btn.className = 'record-btn idle';
+    btn.textContent = '🎙';
+    document.getElementById('t-rec-label').textContent = 'Recording stopped';
+    document.getElementById('t-rec-sub').textContent = 'Click "Stop & Generate Notes" to continue';
+  }
+
+  function stopAndProcess() {
+    if (recording) stopRecord();
+    goto(2);
+    startProcessing();
+  }
+
+  /* ─── PROCESSING SIMULATION ─────────────────────────────────── */
+  function startProcessing() {
+    let progress = 0;
+    const fill = document.getElementById('proc-progress');
+    const transcriptEl = document.getElementById('transcript-preview');
+    const transcriptText = `[Dr. Rivera]: Good morning, Sarah. How has your back been since last week?\n[Patient]: Quite a bit better, actually. The pain is maybe a three or four out of ten now. I've been doing the exercises you showed me.\n[Dr. Rivera]: That's great to hear. Any radiating pain down the leg still?\n[Patient]: Just occasionally, if I sit for more than an hour. Nothing like it was before.\n[Dr. Rivera]: Okay. Let me check your range of movement…`;
+
+    procInterval = setInterval(() => {
+      progress = Math.min(progress + 3, 95);
+      fill.style.width = progress + '%';
+
+      // reveal transcript
+      if (progress > 25) {
+        const chars = Math.floor((progress - 25) / 75 * transcriptText.length);
+        transcriptEl.textContent = transcriptText.substring(0, chars) + (chars < transcriptText.length ? '▌' : '');
+      }
+
+      if (progress >= 95) {
+        clearInterval(procInterval);
+        fill.style.width = '100%';
+        document.getElementById('proc-spinner').style.borderTopColor = 'var(--success)';
+        document.getElementById('t-proc-title').textContent = 'Notes ready!';
+        transcriptEl.textContent = transcriptText;
+      }
+    }, 80);
+  }
+
+  /* ─── REVIEW ────────────────────────────────────────────────── */
+  function approveNote(n) {
+    approvedNotes.add(n);
+    const card = document.getElementById('nc-' + n);
+    card.className = 'note-card approved';
+    const status = card.querySelector('.note-status');
+    if (status) { status.className = 'note-status approved'; status.textContent = T[lang]['nc' + n + '-status'] ? 'Approved' : 'Approved'; }
+
+    // hide inline edit if open
+    const ie = document.getElementById('ie-' + n);
+    if (ie) ie.classList.remove('open');
+
+    // update footer
+    const footer = card.querySelector('.note-footer');
+    if (footer) {
+      footer.innerHTML = `
+        <button class="btn btn-ghost" onclick="openEdit('Note', ${n})">✏️ Edit</button>
+        <button class="btn btn-success" style="flex:none;padding:8px 14px;" disabled>✓ Approved</button>
+      `;
+    }
+    updateApprovedCount();
+  }
+
+  function cancelEdit(n) {
+    const card = document.getElementById('nc-' + n);
+    card.className = 'note-card ready';
+    const status = card.querySelector('.note-status');
+    if (status) { status.className = 'note-status ready'; status.textContent = 'Ready'; }
+    const ie = document.getElementById('ie-' + n);
+    if (ie) ie.classList.remove('open');
+    const footer = card.querySelector('.note-footer');
+    if (footer) {
+      footer.innerHTML = `
+        <button class="btn btn-ghost" onclick="openEdit('Note', ${n})">✏️ Edit</button>
+        <button class="btn btn-primary" onclick="approveNote(${n})">✓ Approve</button>
+      `;
+    }
+  }
+
+  function saveEdit(n) { approveNote(n); }
+
+  function approveAll() {
+    [1, 2, 3, 4].forEach(approveNote);
+  }
+
+  function updateApprovedCount() {
+    const count = approvedNotes.size;
+    document.getElementById('approved-count').textContent = count;
+    const pct = Math.round(count / 5 * 100);
+    document.getElementById('review-progress').style.width = pct + '%';
+  }
+
+  /* ─── MODAL ──────────────────────────────────────────────────── */
+  function openEdit(title, n) {
+    currentEditNote = n;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  /* ─── SEND ───────────────────────────────────────────────────── */
+  function sendAll() {
+    goto(5);
+  }
+
+  /* ─── RESET ──────────────────────────────────────────────────── */
+  function newSession() {
+    approvedNotes = new Set([1, 2]);
+    timerSec = 0;
+    recording = false;
+    clearInterval(timerInterval);
+    clearInterval(procInterval);
+    document.getElementById('record-btn').className = 'record-btn idle';
+    document.getElementById('record-btn').textContent = '🎙';
+    document.getElementById('timer').style.display = 'none';
+    document.getElementById('stop-btn').style.display = 'none';
+    document.getElementById('waveform').classList.remove('visible');
+    document.getElementById('t-rec-label').textContent = 'Tap to start recording';
+    document.getElementById('t-rec-sub').textContent = 'Audio is processed locally — never stored';
+    document.getElementById('proc-progress').style.width = '0%';
+    document.getElementById('transcript-preview').textContent = '[Transcript will appear here as Speechmatics processes the audio…]';
+    goto(1);
+  }
+
+  /* ─── THEME ──────────────────────────────────────────────────── */
+  function toggleTheme() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? '' : 'dark');
+    document.getElementById('theme-icon').textContent = dark ? '🌙' : '☀️';
+  }
+
+  /* ─── INIT ───────────────────────────────────────────────────── */
+  applyTranslations();
+</script>
+
+</body>
+</html>

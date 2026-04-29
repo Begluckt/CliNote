@@ -1,0 +1,104 @@
+version: "3.9"
+
+# ─── WellQ Local Development Stack ────────────────────────────────────────────
+# Prerequisites:
+#   1. Copy backend/.env.example → backend/.env and fill in real values
+#   2. Copy frontend/.env.local.example → frontend/.env.local and fill in values
+#   3. docker compose up --build
+#
+# Services:
+#   backend  → http://localhost:8000  (FastAPI)
+#   frontend → http://localhost:3000  (Next.js)
+#   emulator → http://localhost:4000  (Firebase Emulator UI)
+# ──────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── FastAPI Backend ──────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: wellq-backend:dev
+    container_name: wellq-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8080"
+    env_file:
+      - ./backend/.env
+    environment:
+      - ENVIRONMENT=development
+      - FIRESTORE_EMULATOR_HOST=firestore-emulator:8088
+    volumes:
+      - ./backend:/app          # hot reload in dev
+    command: >
+      uvicorn main:app
+        --host 0.0.0.0
+        --port 8080
+        --reload
+        --log-level debug
+    depends_on:
+      firestore-emulator:
+        condition: service_healthy
+    networks:
+      - wellq-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # ── Next.js Frontend ─────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: deps          # use deps stage for dev (has node_modules)
+    image: wellq-frontend:dev
+    container_name: wellq-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./frontend/.env.local
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8000/v1
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules      # preserve container node_modules
+      - /app/.next             # preserve Next.js build cache
+    command: npm run dev
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - wellq-net
+
+  # ── Firebase Emulator (Firestore) ────────────────────────────────────────
+  firestore-emulator:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    container_name: wellq-firestore-emulator
+    ports:
+      - "8088:8088"   # Firestore gRPC
+      - "4000:4000"   # Emulator UI
+    command: >
+      gcloud emulators firestore start
+        --host-port=0.0.0.0:8088
+        --project=wellq-dev
+    networks:
+      - wellq-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  wellq-net:
+    driver: bridge
+
+volumes:
+  node_modules:

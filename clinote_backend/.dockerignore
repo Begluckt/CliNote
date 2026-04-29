@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.Python
+venv/
+.venv
+ENV/
+.git
+.gitignore
+.dockerignore
+.pytest_cache/
+.coverage
+.env
+.env.local
+*.log
+.DS_Store
+.idea/
+.vscode/
